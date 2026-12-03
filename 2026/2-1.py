@@ -1,5 +1,5 @@
 seq = open('2-1.txt').read()
-
+# ** 1844 1721
 f = "roygbv"
 
 rf = 0
