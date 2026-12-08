@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Day 8 Solver</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+textarea {
+    width: 100%;
+    height: 120px;
+}
+pre {
+    background: #f0f0f0;
+    padding: 10px;
+    white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<h2>Day 8 Solver</h2>
+
+<p>Paste the input exactly as:</p>
+
+<pre>
+Seed: ABCDEF
+Length: 50
+Print: 10
+</pre>
+
+<textarea id="input"></textarea>
+<br><br>
+<button onclick="solve()">Run</button>
+
+<h3>Output</h3>
+<pre id="output"></pre>
+
+<script>
+function solve() {
+
+    const out = [];
+    const lines = document.getElementById("input")
+        .value
+        .trim()
+        .split(/\r?\n/);
+
+    let sd = lines[0].split(": ")[1];
+    let ln = parseInt(lines[1].split(": ")[1]);
+    const pl = parseInt(lines[2].split(": ")[1]);
+
+    const ssd = sd;
+
+    let chk = 1;
+    let rf = 0;
+
+    // Build string exactly like Python code
+    while (sd.length < ln + pl) {
+
+        let nc = "";
+
+        for (let j = 0; j < chk; j++) {
+            nc += sd[rf + j];
+        }
+
+        let ncr = "";
+
+        for (let r = 0; r < nc.length; r++) {
+            ncr = nc[r] + ncr;
+        }
+
+        sd += ncr;
+
+        rf += 1;
+        chk += 1;
+
+        if (sd.length > ln + pl) {
+            break;
+        }
+    }
+
+    out.push("Generated string:");
+    out.push(sd);
+    out.push("");
+
+    let ans = "";
+
+    for (let letter = 0; letter < pl; letter++) {
+
+        let st = ssd.length;
+
+        let bigLn = 100000000000000 + ln;
+
+        chk = 1;
+
+        let ost = -1;
+        let end = 0;
+        let orst = 0;
+        let orend = 1;
+
+        while (st < bigLn) {
+
+            ost = st;
+            end = st + chk;
+
+            orst += 1;
+            orend += 2;
+
+            st = end;
+            chk += 1;
+        }
+
+        out.push(`start ${ost} end ${end}`);
+
+        st = ost;
+
+        orst -= 1;
+        orend -= 2;
+        chk -= 1;
+
+        let foc = bigLn - 1 + letter;
+
+        while (true) {
+
+            if (foc >= end) {
+
+                let delta = foc - end;
+
+                out.push(`delta ${delta}`);
+
+                foc = 1 + orend - delta;
+            }
+
+            end = st;
+            chk -= 1;
+            st = end - chk;
+
+            orst -= 1;
+            orend -= 2;
+
+            if (foc < ssd.length) {
+
+                out.push(ssd[foc]);
+
+                ans += ssd[foc];
+
+                break;
+            }
+        }
+    }
+
+    out.push("");
+    out.push("ANSWER:");
+    out.push(ans);
+
+    document.getElementById("output").textContent =
+        out.join("\n");
+}
+</script>
+
+</body>
+</html>
